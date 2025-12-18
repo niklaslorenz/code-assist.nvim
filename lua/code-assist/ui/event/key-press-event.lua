@@ -1,0 +1,2 @@
+--- @class KeyPressEvent
+--- @field key
