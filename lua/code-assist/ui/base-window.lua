@@ -1,19 +1,5 @@
 local EventDispatcher = require("code-assist.event-dispatcher")
 
---- @alias WindowBufferSetupEvent integer
-
---- @alias WindowOrientation "hsplit"|"vsplit"|"float"
-
---- @alias WindowStatus "visible" Indicates that the window was opened
---- |"hidden" Indicates that the window was hidden
---- |"layout" Indicates that the window layout has changed
-
---- @class WindowShowOptions
---- @field relative_width number?
---- @field relative_height number?
---- @field origin integer|BaseWindow?
---- @field orientation WindowOrientation?
-
 --- @class BaseWindow
 --- Constructor
 --- @field new fun(win: BaseWindow, orientation: WindowOrientation?): BaseWindow
@@ -29,7 +15,7 @@ local EventDispatcher = require("code-assist.event-dispatcher")
 --- @field redraw fun(win: BaseWindow)
 --- @field show fun(win: BaseWindow, opts: WindowShowOptions?)
 --- @field hide fun(win: BaseWindow)
---- @field scroll_to_bottom fun(win: BaseWindow)
+--- @field scroll_to_bottom fun(win: BaseWindow, lines_above: integer?)
 --- Private Methods
 --- @field protected _setup_buf fun(win: BaseWindow)
 --- @field protected _setup_autocmds fun(win: BaseWindow)
@@ -219,11 +205,14 @@ function BaseWindow:hide()
 	end
 end
 
-function BaseWindow:scroll_to_bottom()
+function BaseWindow:scroll_to_bottom(lines_above)
 	local win = self:get_win()
 	assert(win, "Scrolling requires the window to be visible")
 	local line_count = vim.api.nvim_buf_line_count(self._buf_id)
 	vim.api.nvim_win_set_cursor(win, { line_count, 0 })
+	if lines_above and line_count > lines_above then
+		vim.fn.winrestview({ topline = line_count - lines_above })
+	end
 end
 
 function BaseWindow:_setup_buf()
