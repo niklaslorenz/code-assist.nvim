@@ -1,7 +1,7 @@
 local BaseContentElement = require("code-assist.ui.content.base-element")
 
 --- @class TextElement: BaseContentElement
---- @field new fun(self:TextElement, channel: string, content: string): TextElement
+--- @field new fun(self:TextElement, content: string): TextElement
 --- @field get_lines fun(self: TextElement): string[]
 --- @field append fun(self: TextElement, content: string)
 --- @field get_content fun(self: TextElement): string
@@ -12,8 +12,8 @@ local TextElement = {}
 TextElement.__index = TextElement
 setmetatable(TextElement, BaseContentElement)
 
-function TextElement:new(channel, content)
-	local obj = BaseContentElement.new(self, channel) --[[@as TextElement]]
+function TextElement:new(content)
+	local obj = BaseContentElement.new(self) --[[@as TextElement]]
 	obj._content = content
 	obj:_rebuild()
 	return obj
@@ -55,3 +55,5 @@ end
 function TextElement:_rebuild()
 	self._lines = vim.split(self._content, "\n", { plain = true, trimempty = false })
 end
+
+return TextElement

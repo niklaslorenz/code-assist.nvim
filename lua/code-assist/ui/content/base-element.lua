@@ -1,26 +1,24 @@
 --- @generic T
 --- @class BaseContentElement
---- @field new fun(self: BaseContentElement, channel: string): BaseContentElement
+--- @field new fun(self: BaseContentElement): BaseContentElement
 --- @field get_lines fun(self: BaseContentElement): string[]
+--- @field append fun(self: BaseContentElement, content: string)
 --- @field get_line_count fun(self: BaseContentElement): integer
---- @field get_channel fun(self: BaseContentElement): string
 --- @field get_context fun(self: BaseContentElement): ContentElementContext?
---- @field handle_event fun(self: BaseContentElement, event: WindowEvent): boolean
+--- @field handle_event fun(self: BaseContentElement, event): boolean
 --- @field add_event_handler fun(self: BaseContentElement, event_type, handler)
 --- @field on_attach fun(self: BaseContentElement, context: ContentElementContext)
 --- @field on_detach fun(self: BaseContentElement)
 --- @field is_attached fun(self: BaseContentElement): boolean
 --- @field protected _attach fun(self: BaseContentElement, context: ContentElementContext)
 --- @field protected _detach fun(self: BaseContentElement)
---- @field private _channel string
 --- @field private _context ContentElementContext
 --- @field private _handlers table<any, (fun(event): boolean)>?
 local BaseContentElement = {}
 BaseContentElement.__index = BaseContentElement
 
-function BaseContentElement:new(channel)
+function BaseContentElement:new()
 	local obj = {
-		_channel = channel,
 		_context = nil,
 		_handlers = nil,
 	}
@@ -32,12 +30,12 @@ function BaseContentElement:get_lines()
 	error("BaseContentElement:get_lines() must be overridden by subclass")
 end
 
-function BaseContentElement:get_line_count()
-	return #self:get_lines()
+function BaseContentElement:append(content)
+	error("BaseContentElement:append() must be overridden by subclass")
 end
 
-function BaseContentElement:get_channel()
-	return self._channel
+function BaseContentElement:get_line_count()
+	return #self:get_lines()
 end
 
 function BaseContentElement:get_context()
