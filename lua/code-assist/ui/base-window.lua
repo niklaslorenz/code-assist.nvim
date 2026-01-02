@@ -1,11 +1,25 @@
 local EventDispatcher = require("code-assist.event-dispatcher")
 
+--- Base class for managed window instances.
+--- Sub classes are expected to override the `redraw()` method that prints the entire content
+--- to the supplied buffer (`get_buf()`).
+---
+--- Provided Events:
+--- - `on_visibility_change`
+--- - `on_buffer_setup`
+---
 --- @class BaseWindow
+---
 --- Constructor
+---
 --- @field new fun(win: BaseWindow, orientation: WindowOrientation?): BaseWindow
+---
 --- Destructor
+---
 --- @field dispose fun(win: BaseWindow)
+---
 --- Public Methods
+---
 --- @field get_win fun(win: BaseWindow): integer?
 --- @field get_buf fun(win: BaseWindow): integer?
 --- @field get_orientation fun(win: BaseWindow): WindowOrientation?
@@ -16,14 +30,20 @@ local EventDispatcher = require("code-assist.event-dispatcher")
 --- @field show fun(win: BaseWindow, opts: WindowShowOptions?)
 --- @field hide fun(win: BaseWindow)
 --- @field scroll_to_bottom fun(win: BaseWindow, lines_above: integer?)
---- Private Methods
+---
+--- Protected Methods
+---
 --- @field protected _setup_buf fun(win: BaseWindow)
 --- @field protected _setup_autocmds fun(win: BaseWindow)
+---
 --- Public Fields
+---
 --- @field on_visibility_change EventDispatcher<WindowStatus>
 --- @field on_buffer_setup EventDispatcher<WindowBufferSetupEvent>
+---
 --- Private fields
---- @field _augroup integer?
+---
+--- @field private _augroup integer?
 --- @field private _buf_id integer?
 --- @field private _win_id integer?
 --- @field private _last_show_opts WindowShowOptions
@@ -218,6 +238,7 @@ end
 function BaseWindow:_setup_buf()
 	local buf = self:get_buf()
 	assert(buf, "No buffer")
+	vim.bo[buf].modifiable = false
 	self.on_buffer_setup:dispatch(buf)
 	vim.bo[buf].buftype = "nofile"
 	vim.bo[buf].swapfile = false
